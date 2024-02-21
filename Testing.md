@@ -1,1 +1,206 @@
-# Unit testing
+# Unit testing med xUnit
+
+Veiledning for oppset av unit tester i appene. 
+
+### Prerequisites
+
+For VSCode:
+Sørg for å ha følgende utvidelser i din IDE.
+- C# 
+- C# Dev Kit
+
+
+## Create Test project
+
+Oppsett av tester kan enten skje [manuelt](#solution-explorer) eller i [terminal](#i-terminal)
+
+### Solution Explorer
+Til venstre i menyen, velg `Explorer`. Denne er som regel på toppen.
+
+Etter nedlastning av `C# Dev Kit` skal man kunne se en nedtrekksliste som sier `Solution Explorer`.
+
+```
+└── <AppName>
+    ├── App
+    ├── .dockerignore
+    ├── .gitignore
+    └── README.md
+└── Solution explorer
+    └── App
+        └── App
+```
+
+For å kunne skrive unit testene må vi først ha et eget _prosjekt_ som inneholder filene vi trenger for å kjøre testene og knytte dem til appen vår.
+
+I `Solution Explorer` finn fram knappen som sier _New Project..._.  Denne finner man ved å trykke på `+` som dukker opp når man holder musen over første mappen med navnet `App`.
+
+Velg deretter `xUnit Test Project` og gi den navnet `Tests`. Filtreet vil deretter se slik ut:
+
+```
+└── <AppName>
+    ├── App
+    ├── .dockerignore
+    ├── .gitignore
+    └── README.md
+└── Solution explorer
+    └── App
+        ├── App
+        └── Tests
+```
+
+Til slutt må man høyreklikke på `Tests`, velg _Add Project Reference_ og velg `App`.
+
+### I Terminal
+Opprett nytt test-prosjekt:
+```Bash
+dotnet new xunit -o TestProjectName
+```
+Legg til test-prosjekt til solution:
+
+```Bash
+dotnet sln add TestProjectName/TestProjectName.csproj
+```
+Legg til referense til prosjekt som skal tests:
+
+```Bash
+dotnet add TestProjectName/TestProjectName.csproj reference ProjectName/ProjectName.csproj
+```
+
+## Create Tests
+For unit testene benytter vi oss av følgende nuget pakker: Moq & [FluentAssertions](https://fluentassertions.com/introduction)
+
+Disse legges til i prosjektet ved å kjøre følgende:
+```Bash
+cd Tests
+dotnet add package Moq
+dotnet add package FluentAssertions
+```
+
+Endre navn på `UnitTes1.cs` til noe passende. F.eks 1 fil for hver logikk modul.
+
+```
+└── Tests
+    ├── Dependencies/
+    ├── GlobalUsings.cs
+    ├── ValidationTests.cs
+    ├── InstantiationTests.cs
+    └── DataProcessorTests.cs
+```
+
+### Examples
+
+For `DataProcessor`:
+```CSharp
+public class DataProcessingTests
+{
+    private Instance _instance { get; set; }
+    private Guid _dataId { get; set; }
+    private readonly Mock<IPersonLookup> _mockPersonClient;
+    private readonly Mock<ILogger<DataProcessingHandler>> _mockLogger;
+    private readonly Mock<IHttpContextAccessor> _mockHttpContextAccessor;
+    private readonly DataProcessingHandler _dataProcessor;
+
+    public DataProcessingTests()
+    {
+        _instance = new Instance();
+        _dataId = Guid.NewGuid();
+
+        _mockPersonClient = new Mock<IPersonLookup>();
+        _mockLogger = new Mock<ILogger<DataProcessingHandler>>();
+        _mockHttpContextAccessor = new Mock<IHttpContextAccessor>();
+        _dataProcessor = new DataProcessingHandler(_mockPersonClient.Object, _mockLogger.Object, _mockHttpContextAccessor.Object);
+    }
+
+    // write your tests here...
+
+}
+```
+
+Her ser man at alle _properties_ som er med i `DataProcessor` også må være her.
+
+For alle interfaces og klasser som brukes i `DataProcessor` må implementeres gjennom en `Mock`. 
+
+### Single unit test example
+Før vi ser på et spesifikt eksempel er det greit å definere et par begreper og beskrive strukture på testene.
+
+#### Navngivning
+Vi bruker følgende navngivning for navnet på en funksjon:
+[MethodName]\_[ExpectedResult]\_[StateUnderTest]
+
+For eksempel
+
+```CSharp
+private Task GetBirthdateFromSSN_ShouldMapSSNToBirthdate_WhenSSNIsValid()
+{
+    //Arrange
+    //Act
+    //Assert
+}
+```
+
+#### Arrange, Act, Assert
+- Arrange: Oppsett, klargjøring av dummy data etc. 
+
+- Act: Invoker metoden som skal testes 
+
+- Assert: Verifiser at resultatet av Act er som forventet 
+
+#### Fact vs. Theory
+Fact: Representerer en enkel enhetstest 
+- Betegner noe som alltid er sant 
+- Støtte ikke parametre 
+
+Theory: Representerer en parametrisert enhetstest 
+- Kjører flere ganger, en for hvert datasett
+- Brukes for å teste flere "veier" gjennom en metode
+
+### Enkelt eksempel
+```CSharp
+[Fact]
+private async Task SumTwoNumbers_ShouldSumNumbers_WhenInputValid()
+{
+    //Arrange
+    int a = 1;
+    int b = 2;
+    int expected = 3;
+
+    //Act
+
+    await _dataProcessor.ProcessDataWrite(_instance, _dataId, model);
+
+    //Assert
+    model.sum.Should().Be(expected);
+}
+
+[Theory]
+[InlineData(1, 2, 3)]
+[InlineData(null, 0, null)]
+private async Task SumTwoNumbers_ShouldSumNumbers_WhenInputValid(int? a, int? b, int? expected)
+{
+    //Arrange
+    // nothing to arrange
+
+    //Act
+
+    await _dataProcessor.ProcessDataWrite(_instance, _dataId, model);
+
+    //Assert
+    model.sum.Should().Be(expected);
+}
+```
+
+## Run Tests
+Bygg tester:
+```Bash
+cd Tests
+dotnet build
+```
+Kjør tester:
+```Bash
+dotnet test TestProjectName/TestProjectName.csproj
+```
+Hvis det er ønskelig å teste release kan følgende kjøres:
+
+```Bash
+dotnet test TestProjectName/TestProjectName.csproj --configuration Release
+```
