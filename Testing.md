@@ -87,38 +87,7 @@ Endre navn på `UnitTes1.cs` til noe passende. F.eks 1 fil for hver logikk modul
     └── DataProcessorTests.cs
 ```
 
-### Examples
-
-For `DataProcessor`:
-```CSharp
-public class DataProcessingTests
-{
-    private Instance _instance { get; set; }
-    private Guid _dataId { get; set; }
-    private readonly Mock<IPersonLookup> _mockPersonClient;
-    private readonly Mock<ILogger<DataProcessingHandler>> _mockLogger;
-    private readonly Mock<IHttpContextAccessor> _mockHttpContextAccessor;
-    private readonly DataProcessingHandler _dataProcessor;
-
-    public DataProcessingTests()
-    {
-        _instance = new Instance();
-        _dataId = Guid.NewGuid();
-
-        _mockPersonClient = new Mock<IPersonLookup>();
-        _mockLogger = new Mock<ILogger<DataProcessingHandler>>();
-        _mockHttpContextAccessor = new Mock<IHttpContextAccessor>();
-        _dataProcessor = new DataProcessingHandler(_mockPersonClient.Object, _mockLogger.Object, _mockHttpContextAccessor.Object);
-    }
-
-    // write your tests here...
-
-}
-```
-
-Her ser man at alle _properties_ som er med i `DataProcessor` også må være her.
-
-For alle interfaces og klasser som brukes i `DataProcessor` må implementeres gjennom en `Mock`. 
+## Examples
 
 ### Single unit test example
 Før vi ser på et spesifikt eksempel er det greit å definere et par begreper og beskrive strukture på testene.
@@ -188,6 +157,67 @@ private async Task SumTwoNumbers_ShouldSumNumbers_WhenInputValid(int? a, int? b,
     model.sum.Should().Be(expected);
 }
 ```
+
+#### For `DataProcessor`:
+```CSharp
+public class DataProcessingTests
+{
+    private Instance _instance { get; set; }
+    private Guid _dataId { get; set; }
+    private readonly Mock<IPersonLookup> _mockPersonClient;
+    private readonly Mock<ILogger<DataProcessingHandler>> _mockLogger;
+    private readonly Mock<IHttpContextAccessor> _mockHttpContextAccessor;
+    private readonly DataProcessingHandler _dataProcessor;
+
+    public DataProcessingTests()
+    {
+        _instance = new Instance();
+        _dataId = Guid.NewGuid();
+
+        _mockPersonClient = new Mock<IPersonLookup>();
+        _mockLogger = new Mock<ILogger<DataProcessingHandler>>();
+        _mockHttpContextAccessor = new Mock<IHttpContextAccessor>();
+        _dataProcessor = new DataProcessingHandler(_mockPersonClient.Object, _mockLogger.Object, _mockHttpContextAccessor.Object);
+    }
+
+    // write your tests here...
+
+}
+```
+
+Her ser man at alle _properties_ som er med i `DataProcessor` også må være her.
+
+For alle interfaces og klasser som brukes i `DataProcessor` må implementeres gjennom en `Mock`. 
+
+#### For `FormDataValidator`/`GenericFormDataValidator`:
+
+```CSharp
+public class FormDataValidatorTests
+{
+    FormDataValidator _formDataValidator = new();
+    Instance _instance = new();
+    DataElement _dataElement = new();
+    readonly string _language = "nb";
+
+    [Fact]
+    public async void Validation_ShouldNotGiveError_IfValidModel()
+    {
+        // Arrange
+        var model = new ModelBuilder()
+        .CreateValidModel()
+        .Build();
+
+        // Act
+        List<ValidationIssue> result = await _formDataValidator.ValidateFormData(_instance, _dataElement, model, _language);
+
+        // Assert
+        result.Should().BeEmpty();
+
+    }
+}
+```
+
+`result` er her en liste med `ValidationIssue` og man kan derfor sjekke hvor mange elementer som er i result, eller for et spesifikt element når man gjør _assert_.
 
 ## Run Tests
 Bygg tester:
