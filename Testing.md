@@ -5,7 +5,7 @@
 # Testing av abonnement (abo) skjema
 Abonnementskjema er skjema som ikke er åpne, men heller blir instansiert av tjenesteeier. Disse kommer gjerne med preutfylte verdier som TE setter selv. For eksempel så ønsker man å lage et skjema med låst felt på periode som enten er "1. halvår" eller "2. halvår". Når disse skjemaene instansieres på vegne av TE, vil verdiene være satt fra før i XMLen. 
 
-For å teste dette lokal må man ha denne filen på pc fra før. Dette kan du gjøre ved å laste ned en eksisterende XML fil av et ferdig innsendt skjema og så fjerne alle verdier som ikke skal være preutfylt. Deretter kan man teste dette ved å laste opp filen i filopplastningsboksen under, og deretter bare starte skjema.
+For å teste dette lokal må man ha denne filen på pc fra før. Dette kan du gjøre ved å laste ned en eksisterende XML fil av et ferdig innsendt skjema og så fjerne alle verdier som ikke skal være preutfylt. Deretter kan man teste dette ved å laste opp filen i filopplastningsboksen under, og deretter bare starte skjema. Instansiering gjøres da med et mock maskinporten token som tjensteeier, slik at policy.xml må ha rettigheter til tjenesteeier (instanceOwner kan dermed fint være uten rettighet til instansiering)
 ![image](https://github.com/Altinn/app-migration/assets/61122289/01fd63a5-0a43-4a09-b586-05a4a1158be6)
 
 # Unit testing med xUnit
